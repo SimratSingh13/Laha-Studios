@@ -1,0 +1,7 @@
+node_modules/
+database.sqlite
+*.log
+*.err
+public/uploads/
+.DS_Thumbs
+.env
