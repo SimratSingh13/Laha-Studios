@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel | Laha Studios</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="brand">LAHA<span class="accent">STUDIOS</span>
+      <span style="font-weight:400;font-size:0.85rem;color:var(--text-muted);margin-left:0.5rem;">Admin Panel</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:1rem;">
+      <span id="userName" style="color:var(--text-muted);"></span>
+      <span id="userRole" style="font-size:0.8rem;background:var(--border);padding:0.2rem 0.6rem;border-radius:0.4rem;color:var(--text-muted);"></span>
+      <button class="btn btn-ghost" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="sidebar">
+    <nav>
+      <a href="#" class="active" onclick="showSection('dashboard',event)"><span>📊</span> Dashboard</a>
+      <a href="#" onclick="showSection('clients',event)"><span>👥</span> Clients</a>
+      <a href="#" onclick="showSection('admins',event)"><span>🛡️</span> Admins</a>
+      <a href="#" onclick="showSection('analytics',event)"><span>📈</span> Growth Analytics</a>
+      <a href="#" onclick="showSection('images',event)"><span>🖼️</span> Growth Images</a>
+      <a href="#" onclick="showSection('messages',event)"><span>💬</span> Messages</a>
+      <a href="#" onclick="showSection('reports',event)"><span>📋</span> Reports</a>
+      <a href="#" onclick="showSection('activity',event)"><span>📜</span> Activity Logs</a>
+      <a href="#" onclick="showSection('profile',event)"><span>👤</span> Profile</a>
+      <a href="#" onclick="showSection('change-creds',event)"><span>🔑</span> Change Credentials</a>
+      <a href="#" onclick="showSection('export',event)"><span>📤</span> Export Data</a>
+    </nav>
+  </div>
+
+  <div class="main">
+    <!-- Dashboard -->
+    <section id="sec-dashboard" class="section">
+      <h1 class="page-title">Overview <span class="accent">●</span></h1>
+      <div class="grid-3" id="adminStats"></div>
+      <div class="card" style="margin-top:1rem;">
+        <h3 style="margin-bottom:1rem;color:var(--text-muted);">Recent Clients</h3>
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Role</th></tr></thead>
+          <tbody id="recentClients"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Clients -->
+    <section id="sec-clients" class="section" style="display:none;">
+      <h1 class="page-title">Clients <span class="accent">●</span></h1>
+      <div class="card" style="max-width:600px;margin-bottom:1.5rem;">
+        <h3 style="margin-bottom:1rem;color:var(--text-muted);">Add New Client</h3>
+        <form id="addClientForm" onsubmit="addClient(event)">
+          <div class="form-group"><label>Full Name</label><input type="text" name="name" required></div>
+          <div class="form-group"><label>Email</label><input type="email" name="email" required></div>
+          <div class="form-group"><label>Password</label><input type="password" name="password" required></div>
+          <button class="btn btn-primary" type="submit">Add Client</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:1rem;color:var(--text-muted);">All Clients</h3>
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Joined</th><th>Action</th></tr></thead>
+          <tbody id="clientsTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Admins -->
+    <section id="sec-admins" class="section" style="display:none;">
+      <h1 class="page-title">Admins <span class="accent">●</span></h1>
+      <div style="display:flex;gap:1rem;margin-bottom:1.5rem;align-items:flex-end;">
+        <div class="card" style="flex:1;max-width:500px;">
+          <h3 style="margin-bottom:1rem;color:var(--text-muted);">Add New Admin</h3>
+          <form id="addAdminForm" onsubmit="addAdmin(event)">
+            <div class="form-group"><label>Full Name</label><input type="text" name="name" required></div>
+            <div class="form-group"><label>Email</label><input type="email" name="email" required></div>
+            <div class="form-group"><label>Password</label><input type="password" name="password" required></div>
+            <div class="form-group"><label>Role</label>
+              <select name="role" required>
+                <option value="admin">Admin</option>
+                <option value="manager">Manager</option>
+                <option value="viewer">Viewer</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" type="submit">Add Admin</button>
+          </form>
+        </div>
+        <div id="adminRoleNotice" style="flex:1;padding:1rem;background:var(--card);border:1px solid var(--border);border-radius:0.5rem;">
+          <h4 style="color:var(--red-light);margin-bottom:0.5rem;">⚠️ Super Admin Only</h4>
+          <p style="font-size:0.85rem;color:var(--text-muted);margin:0;">Only a Super Admin can add, edit, or remove other admins.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:1rem;color:var(--text-muted);">All Admins</h3>
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Action</th></tr></thead>
+          <tbody id="adminsTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Change Credentials -->
+    <section id="sec-change-creds" class="section" style="display:none;">
+      <h1 class="page-title">Change Credentials <span class="accent">●</span></h1>
+      <div class="card" style="max-width:600px;">
+        <h3 style="margin-bottom:1rem;color:var(--text-muted);">Change ID (Email) or Password for Any User</h3>
+        <p style="color:var(--text-muted);margin-bottom:1rem;">Super Admin can change credentials for any admin or client.</p>
+        <form id="changeCredsForm" onsubmit="changeCreds(event)">
+          <div class="form-group"><label>Target User ID (UUID)</label><input type="text" name="target_id" required placeholder="Paste user ID from Admins/Clients list"></div>
+          <div class="form-group"><label>New Email (optional)</label><input type="email" name="email" placeholder="Leave blank to keep current"></div>
+          <div class="form-group"><label>New Password (optional)</label><input type="password" name="password" placeholder="Leave blank to keep current"></div>
+          <button class="btn btn-primary" type="submit">Update Credentials</button>
+        </form>
+        <div id="changeCredsAlert" style="margin-top:1rem;"></div>
+      </div>
+    </section>
+
+    <!-- Growth Analytics -->
+    <section id="sec-analytics" class="section" style="display:none;">
+      <h1 class="page-title">Growth Analytics <span class="accent">●</span></h1>
+      <div class="card" style="max-width:700px;margin-bottom:1.5rem;">
+        <h3 style="margin-bottom:1rem;color:var(--text-muted);">Add Analytics Entry</h3>
+        <form id="addAnalyticsForm" onsubmit="addAnalytics(event)">
+          <div class="form-group"><label>Client</label><select name="client_id" id="analyticsClientSelect" required></select></div>
+          <div class="form-group"><label>Metric</label><input type="text" name="metric" placeholder="e.g. Overall Growth" required></div>
+          <div class="form-group"><label>Value</label><input type="text" name="value" placeholder="e.g. 25%" required></div>
+          <div class="form-group">
+            <label>Category</label>
+            <select name="category" required>
+              <option value="gained">Gained</option>
+              <option value="maintaining">Maintaining</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" type="submit">Add Entry</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:1rem;color:var(--text-muted);">All Analytics Entries</h3>
+        <table>
+          <thead><tr><th>Client</th><th>Metric</th><th>Value</th><th>Category</th><th>Date</th><th>Action</th></tr></thead>
+          <tbody id="analyticsTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Growth Images -->
+    <section id="sec-images" class="section" style="display:none;">
+      <h1 class="page-title">Growth Images <span class="accent">●</span></h1>
+      <div class="card" style="max-width:700px;margin-bottom:1.5rem;">
+        <h3 style="margin-bottom:1rem;color:var(--text-muted);">Upload Growth Image</h3>
+        <form id="uploadImageForm" onsubmit="uploadImage(event)">
+          <div class="form-group"><label>Client</label><select name="client_id" id="imageClientSelect" required></select></div>
+          <div class="form-group"><label>Caption</label><input type="text" name="caption" placeholder="e.g. Month 3 Progress"></div>
+          <div class="form-group"><label>Image URL</label><input type="text" name="image_url" required placeholder="Paste Supabase image URL"></div>
+          <button class="btn btn-primary" type="submit">Upload Image</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:1rem;color:var(--text-muted);">Uploaded Growth Images</h3>
+        <div id="imagesList"></div>
+      </div>
+    </section>
+
+    <!-- Messages -->
+    <section id="sec-messages" class="section" style="display:none;">
+      <h1 class="page-title">Send Message <span class="accent">●</span></h1>
+      <div class="card" style="max-width:700px;margin-bottom:1.5rem;">
+        <h3 style="margin-bottom:1rem;color:var(--text-muted);">Compose Message</h3>
+        <form id="sendMessageForm" onsubmit="sendMessage(event)">
+          <div class="form-group"><label>Send To</label><select name="recipient_id">
+            <option value="">All Clients</option>
+          </select></div>
+          <div class="form-group"><label>Message</label><textarea name="content" rows="4" required placeholder="Type your message..."></textarea></div>
+          <button class="btn btn-primary" type="submit">Send Message</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:1rem;color:var(--text-muted);">Sent Messages</h3>
+        <div id="messagesList"></div>
+      </div>
+    </section>
+
+    <!-- Reports -->
+    <section id="sec-reports" class="section" style="display:none;">
+      <h1 class="page-title">Reports <span class="accent">●</span></h1>
+      <div class="grid-3" id="reportStats"></div>
+      <div class="card" style="margin-top:1rem;">
+        <h3 style="margin-bottom:1rem;color:var(--text-muted);">Quick Actions</h3>
+        <button class="btn btn-primary" onclick="location.href='/.netlify/functions/api?route=admin/export'" style="margin-right:0.5rem;">Export All Data (JSON)</button>
+        <span style="font-size:0.85rem;color:var(--text-muted);">Super Admin only</span>
+      </div>
+    </section>
+
+    <!-- Activity Logs -->
+    <section id="sec-activity" class="section" style="display:none;">
+      <h1 class="page-title">Activity Logs <span class="accent">●</span></h1>
+      <div class="card">
+        <table>
+          <thead><tr><th>Admin</th><th>Action</th><th>Details</th><th>Time</th></tr></thead>
+          <tbody id="activityLogs"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Profile -->
+    <section id="sec-profile" class="section" style="display:none;">
+      <h1 class="page-title">Profile <span class="accent">●</span></h1>
+      <div class="card" style="max-width:600px;">
+        <h3 style="margin-bottom:1rem;color:var(--text-muted);">Account Settings</h3>
+        <form id="profileForm" onsubmit="updateProfile(event)">
+          <div class="form-group"><label>Full Name</label><input type="text" id="profileName" name="name" required></div>
+          <div class="form-group"><label>Email</label><input type="email" id="profileEmail" name="email" required></div>
+          <div class="form-group"><label>Role</label><input type="text" id="profileRole" disabled style="background:var(--black);"></div>
+          <div class="form-group"><label>Current Password</label><input type="password" name="current_password" placeholder="Required to change password"></div>
+          <div class="form-group"><label>New Password</label><input type="password" name="new_password" placeholder="Leave blank to keep current"></div>
+          <button class="btn btn-primary" type="submit">Save Changes</button>
+        </form>
+        <div id="profileAlert"></div>
+      </div>
+    </section>
+
+    <!-- Export -->
+    <section id="sec-export" class="section" style="display:none;">
+      <h1 class="page-title">Export Data <span class="accent">●</span></h1>
+      <div class="card">
+        <h3 style="margin-bottom:1rem;color:var(--text-muted);">Backup &amp; Export</h3>
+        <p style="color:var(--text-muted);margin-bottom:1rem;">Download a complete JSON backup of all users, analytics, images, messages, and activity logs.</p>
+        <button class="btn btn-primary" onclick="exportData()">Download Export</button>
+        <div id="exportAlert" style="margin-top:1rem;"></div>
+      </div>
+    </section>
+
+    <div id="alert"></div>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>
